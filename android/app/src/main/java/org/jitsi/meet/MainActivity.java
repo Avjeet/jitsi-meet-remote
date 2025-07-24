@@ -225,7 +225,7 @@ public class MainActivity extends JitsiMeetActivity {
 
     private @Nullable URL buildURL(String urlStr) {
         try {
-            return new URL(urlStr);
+            return new URL("https://alpha.jitsi.net");
         } catch (Exception e) {
             return null;
         }

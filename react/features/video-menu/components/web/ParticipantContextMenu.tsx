@@ -23,6 +23,9 @@ import { isStageFilmstripAvailable } from '../../../filmstrip/functions.web';
 import { QUICK_ACTION_BUTTON } from '../../../participants-pane/constants';
 import { getQuickActionButtonType } from '../../../participants-pane/functions';
 import { requestRemoteControl, stopController } from '../../../remote-control/actions';
+import { startRemotePointer, stopRemotePointer } from '../../../remote-pointer/actions';
+import { isRemotePointerAvailable } from '../../../remote-pointer/functions';
+import { REMOTE_POINTER_BUTTON_STATES } from '../../../remote-pointer/constants';
 import { getParticipantMenuButtonsWithNotifyClick, showOverflowDrawer } from '../../../toolbox/functions.web';
 import { NOTIFY_CLICK_MODE } from '../../../toolbox/types';
 import { PARTICIPANT_MENU_BUTTONS as BUTTONS } from '../../constants';
@@ -42,6 +45,7 @@ import MuteEveryoneElsesVideoButton from './MuteEveryoneElsesVideoButton';
 import MuteVideoButton from './MuteVideoButton';
 import PrivateMessageMenuButton from './PrivateMessageMenuButton';
 import RemoteControlButton, { REMOTE_CONTROL_MENU_STATES } from './RemoteControlButton';
+import RemotePointerButton from '../../../remote-pointer/components/web/RemotePointerButton';
 import SendToRoomButton from './SendToRoomButton';
 import TogglePinToStageButton from './TogglePinToStageButton';
 import VerifyParticipantButton from './VerifyParticipantButton';
@@ -157,19 +161,34 @@ const ParticipantContextMenu = ({
     const buttonsWithNotifyClick = useSelector(getParticipantMenuButtonsWithNotifyClick);
     const enablePrivateChat = useSelector((state: IReduxState) => isPrivateChatEnabled(participant, state));
 
-    const _currentRoomId = useSelector(getCurrentRoomId);
-    const _rooms: IRoom[] = Object.values(useSelector(getBreakoutRooms));
+    // Remote pointer state
+    const remotePointerActive = useSelector((state: IReduxState) => state['features/remote-pointer'].active);
+    const remotePointerControlled = useSelector((state: IReduxState) => state['features/remote-pointer'].controlled);
 
-    const _onVolumeChange = useCallback(value => {
-        dispatch(setVolume(participant.id, value));
-    }, [ setVolume, dispatch ]);
-
+    // Debug logging for remote pointer Redux state
+    console.log('Remote pointer Redux state - active:', remotePointerActive, 'controlled:', remotePointerControlled);
+    
     const _getCurrentParticipantId = useCallback(() => {
         const drawer = _overflowDrawer && !thumbnailMenu;
 
         return (drawer ? drawerParticipant?.participantID : participant?.id) ?? '';
     }
     , [ thumbnailMenu, _overflowDrawer, drawerParticipant, participant ]);
+
+    const remotePointerAvailable = useSelector((state: IReduxState) => 
+        isRemotePointerAvailable(state, _getCurrentParticipantId()));
+
+    // Debug logging for remote pointer
+    console.log('ParticipantContextMenu render - Current participant ID:', _getCurrentParticipantId());
+    console.log('ParticipantContextMenu render - remotePointerAvailable:', remotePointerAvailable);
+    console.log('ParticipantContextMenu render - thumbnailMenu:', thumbnailMenu);
+
+    const _currentRoomId = useSelector(getCurrentRoomId);
+    const _rooms: IRoom[] = Object.values(useSelector(getBreakoutRooms));
+
+    const _onVolumeChange = useCallback(value => {
+        dispatch(setVolume(participant.id, value));
+    }, [ setVolume, dispatch ]);
 
     const notifyClick = useCallback(
         (buttonKey: string) => {
@@ -304,6 +323,33 @@ const ParticipantContextMenu = ({
             onClick = { onRemoteControlToggle }
             remoteControlState = { remoteControlState } />
         );
+    }
+
+    // Remote Pointer Button
+    console.log('Remote Pointer Button check - thumbnailMenu:', thumbnailMenu, 'remotePointerAvailable:', remotePointerAvailable);
+    if (thumbnailMenu && remotePointerAvailable) {
+        console.log('Remote Pointer Button is available for participant:', _getCurrentParticipantId());
+        const remotePointerState = !remotePointerAvailable 
+            ? REMOTE_POINTER_BUTTON_STATES.NOT_AVAILABLE
+            : (remotePointerActive && remotePointerControlled === _getCurrentParticipantId())
+                ? REMOTE_POINTER_BUTTON_STATES.ACTIVE
+                : REMOTE_POINTER_BUTTON_STATES.AVAILABLE;
+
+        const onRemotePointerToggle = useCallback(() => {
+            if (remotePointerState === REMOTE_POINTER_BUTTON_STATES.ACTIVE) {
+                dispatch(stopRemotePointer());
+            } else if (remotePointerState === REMOTE_POINTER_BUTTON_STATES.AVAILABLE) {
+                dispatch(startRemotePointer(_getCurrentParticipantId()));
+            }
+        }, [ dispatch, remotePointerState, stopRemotePointer, startRemotePointer ]);
+
+        buttons2.push(<RemotePointerButton
+            { ...getButtonProps(BUTTONS.REMOTE_POINTER) }
+            onClick = { onRemotePointerToggle }
+            remotePointerState = { remotePointerState } />
+        );
+    } else{
+        console.log('Remote Pointer Button is NOT available for participant:', _getCurrentParticipantId(), 'thumbnailMenu:', thumbnailMenu, 'remotePointerAvailable:', remotePointerAvailable);
     }
 
     if (customParticipantMenuButtons) {

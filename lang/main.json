@@ -434,6 +434,13 @@
         "remoteControlShareScreenWarning": "Note that if you press \"Allow\" you will share your screen!",
         "remoteControlStopMessage": "The remote control session ended!",
         "remoteControlTitle": "Remote desktop control",
+        "remotePointer": {
+            "start": "Start remote pointer",
+            "stop": "Stop remote pointer", 
+            "started": "Remote pointer started",
+            "stopped": "Remote pointer stopped",
+            "title": "Remote Pointer"
+        },
         "remoteUserControls": "Remote user controls of {{username}}",
         "removePassword": "Remove $t(lockRoomPassword)",
         "removeSharedVideoMsg": "Are you sure you would like to remove your shared video?",
