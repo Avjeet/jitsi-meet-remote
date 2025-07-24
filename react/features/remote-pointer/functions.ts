@@ -104,92 +104,16 @@ export function sendRemotePointerEndpointMessage(
  * @returns {HTMLElement | null} The video element or null if not found.
  */
 export function getVideoElement(): HTMLElement | null {
-    console.log('🎥 REMOTE POINTER: getVideoElement called');
-    
-    // Try to get the actual large video element (not just the container)
+    // Try to get the actual large video element first
     const largeVideoElement = document.getElementById('largeVideo');
     if (largeVideoElement) {
         const rect = largeVideoElement.getBoundingClientRect();
-        console.log('🎥 REMOTE POINTER: Found largeVideo element:', {
-            element: largeVideoElement.tagName + '#' + largeVideoElement.id,
-            rect: { 
-                width: rect.width, 
-                height: rect.height, 
-                left: rect.left, 
-                top: rect.top,
-                right: rect.right,
-                bottom: rect.bottom
-            },
-            isVisible: rect.width > 0 && rect.height > 0
-        });
         if (rect.width > 0 && rect.height > 0) {
             return largeVideoElement;
-        }
-    }
-    
-    // Try to find video elements inside the large video container
-    const largeVideoContainer = document.getElementById('largeVideoElementsContainer');
-    if (largeVideoContainer) {
-        const videoElements = largeVideoContainer.querySelectorAll('video');
-        for (const video of videoElements) {
-            const rect = video.getBoundingClientRect();
-            console.log('🎥 REMOTE POINTER: Found video element:', {
-                element: video.tagName,
-                rect: { 
-                    width: rect.width, 
-                    height: rect.height, 
-                    left: rect.left, 
-                    top: rect.top,
-                    right: rect.right,
-                    bottom: rect.bottom
-                },
-                isVisible: rect.width > 0 && rect.height > 0
-            });
-            if (rect.width > 0 && rect.height > 0) {
-                return video as HTMLElement;
-            }
-        }
-        
-        // If no video found, try any element with dimensions in the container
-        const childElements = largeVideoContainer.querySelectorAll('*');
-        for (const element of childElements) {
-            const rect = element.getBoundingClientRect();
-            if (rect.width > 0 && rect.height > 0) {
-                console.log('🎥 REMOTE POINTER: Found child element with dimensions:', {
-                    element: element.tagName + (element.id ? '#' + element.id : '') + (element.className ? '.' + element.className.split(' ')[0] : ''),
-                    rect: { 
-                        width: rect.width, 
-                        height: rect.height, 
-                        left: rect.left, 
-                        top: rect.top,
-                        right: rect.right,
-                        bottom: rect.bottom
-                    }
-                });
-                return element as HTMLElement;
-            }
         }
     }
 
     // Fallback to main container
     const mainContainer = document.getElementById('videospace');
-    if (mainContainer) {
-        const rect = mainContainer.getBoundingClientRect();
-        console.log('🎥 REMOTE POINTER: Using videospace fallback:', {
-            element: mainContainer.tagName + '#' + mainContainer.id,
-            rect: { 
-                width: rect.width, 
-                height: rect.height, 
-                left: rect.left, 
-                top: rect.top,
-                right: rect.right,
-                bottom: rect.bottom
-            },
-            isVisible: rect.width > 0 && rect.height > 0
-        });
-        return mainContainer;
-    }
-    
-    console.log('🎥 REMOTE POINTER: No video element found!');
-    return null;
+    return mainContainer;
 }
