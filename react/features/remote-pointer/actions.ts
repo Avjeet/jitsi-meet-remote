@@ -165,6 +165,29 @@ export function handlePointerMove(event: React.MouseEvent | React.TouchEvent, vi
         const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
         const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
 
+        console.log('🎯 REMOTE POINTER: Coordinate calculation details:', {
+            videoElement: videoElement.tagName + (videoElement.id ? '#' + videoElement.id : ''),
+            clientCoordinates: { clientX, clientY },
+            videoRect: { 
+                left: rect.left, 
+                top: rect.top, 
+                width: rect.width, 
+                height: rect.height,
+                right: rect.right,
+                bottom: rect.bottom
+            },
+            rawRelative: {
+                relativeX: clientX - rect.left,
+                relativeY: clientY - rect.top
+            },
+            rawPercentage: {
+                percentageX: (clientX - rect.left) / rect.width,
+                percentageY: (clientY - rect.top) / rect.height
+            },
+            finalNormalized: { x, y },
+            isYClamped: (clientY - rect.top) / rect.height !== y
+        });
+
         logger.log('Handling pointer move:', {
             controlled,
             clientCoordinates: { clientX, clientY },
