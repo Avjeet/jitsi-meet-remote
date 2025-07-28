@@ -67,32 +67,21 @@ export function sendRemotePointerEndpointMessage(
     to: string,
     event: any
 ): boolean {
-    try {
-        console.log('📤 REMOTE POINTER: sendRemotePointerEndpointMessage called with:', {
-            to,
-            event,
-            conferenceExists: !!conference,
-            conferenceType: typeof conference
-        });
-        
+    try { 
         // Send the message as a text message with JSON payload
         // This will trigger SEND_ENDPOINT_TEXT_MESSAGE on Android
         const messagePayload = JSON.stringify({
             name: REMOTE_POINTER_MESSAGE_NAME,
             ...event
         });
-        
-        console.log('📤 REMOTE POINTER: Sending message payload:', messagePayload);
-        
+                
         conference.sendEndpointMessage(to, {
             name: 'endpoint-text-message', // This is the ENDPOINT_TEXT_MESSAGE_NAME
             text: messagePayload
         });
         
-        console.log('📤 REMOTE POINTER: Message sent successfully');
         return true;
     } catch (error) {
-        console.error('❌ REMOTE POINTER: Error in sendRemotePointerEndpointMessage:', error);
         return false;
     }
 }
