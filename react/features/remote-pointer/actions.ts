@@ -211,6 +211,86 @@ export function handlePointerMove(event: React.MouseEvent | React.TouchEvent, vi
 }
 
 /**
+ * Handles mouse/touch click events and sends pointer click coordinates.
+ *
+ * @param {React.MouseEvent | React.TouchEvent} event - The mouse or touch event.
+ * @param {HTMLElement} videoElement - The video element for coordinate calculation.
+ * @returns {Function}
+ */
+export function handlePointerClick(event: React.MouseEvent | React.TouchEvent, videoElement: HTMLElement) {
+    return (dispatch: IStore['dispatch'], getState: IStore['getState']) => {
+        const state = getState();
+        const { active, controlled } = state['features/remote-pointer'];
+        const { conference } = state['features/base/conference'];
+
+        if (!active || !controlled || !conference) {
+            return;
+        }
+
+        const rect = videoElement.getBoundingClientRect();
+        let clientX: number, clientY: number;
+
+        // Handle both mouse and touch events
+        if ('touches' in event && event.touches.length > 0) {
+            clientX = event.touches[0].clientX;
+            clientY = event.touches[0].clientY;
+        } else if ('clientX' in event) {
+            clientX = event.clientX;
+            clientY = event.clientY;
+        } else {
+            return;
+        }
+
+        // Calculate normalized coordinates (0-1 range)
+        const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+        console.log('🎯 REMOTE POINTER CLICK: Coordinate calculation details:', {
+            videoElement: videoElement.tagName + (videoElement.id ? '#' + videoElement.id : ''),
+            clientCoordinates: { clientX, clientY },
+            videoRect: { 
+                left: rect.left, 
+                top: rect.top, 
+                width: rect.width, 
+                height: rect.height,
+                right: rect.right,
+                bottom: rect.bottom
+            },
+            rawRelative: {
+                relativeX: clientX - rect.left,
+                relativeY: clientY - rect.top
+            },
+            rawPercentage: {
+                percentageX: (clientX - rect.left) / rect.width,
+                percentageY: (clientY - rect.top) / rect.height
+            },
+            finalNormalized: { x, y },
+            isYClamped: (clientY - rect.top) / rect.height !== y
+        });
+
+        logger.log('Handling pointer click:', {
+            controlled,
+            clientCoordinates: { clientX, clientY },
+            videoRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+            normalizedCoordinates: { x, y },
+            rawCalculation: {
+                relativeX: clientX - rect.left,
+                relativeY: clientY - rect.top,
+                percentageX: (clientX - rect.left) / rect.width,
+                percentageY: (clientY - rect.top) / rect.height
+            }
+        });
+
+        // Send pointer click message
+        sendRemotePointerEndpointMessage(conference, controlled, {
+            type: REMOTE_POINTER_EVENTS.pointerClick,
+            x,
+            y
+        });
+    };
+}
+
+/**
  * Handles showing the pointer.
  *
  * @returns {Function}
@@ -278,6 +358,14 @@ export function handleRemotePointerMessage(participantId: string, message: any) 
             case REMOTE_POINTER_EVENTS.pointerMove:
                 if (typeof x === 'number' && typeof y === 'number') {
                     dispatch(setPointerVisible(true, x, y));
+                }
+                break;
+
+            case REMOTE_POINTER_EVENTS.pointerClick:
+                if (typeof x === 'number' && typeof y === 'number') {
+                    logger.log(`Remote pointer click at coordinates: (${x}, ${y})`);
+                    // You can add additional click handling logic here
+                    // For example, triggering a visual click indicator
                 }
                 break;
 

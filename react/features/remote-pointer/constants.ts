@@ -10,6 +10,7 @@ export const REMOTE_POINTER_EVENTS = {
     pointerMove: 'pointer-move',
     pointerShow: 'pointer-show',
     pointerHide: 'pointer-hide',
+    pointerClick: 'pointer-click',
     start: 'start',
     stop: 'stop'
 };
