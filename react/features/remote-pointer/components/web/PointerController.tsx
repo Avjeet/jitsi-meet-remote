@@ -48,18 +48,14 @@ const PointerController: React.FC = () => {
             if (videoElement) {
                 // Add event listeners
                 videoElement.addEventListener('mousemove', onPointerMove as any);
-                videoElement.addEventListener('touchmove', onPointerMove as any);
                 videoElement.addEventListener('mousedown', onPointerClick as any);
-                videoElement.addEventListener('touchstart', onPointerClick as any);
                 videoElement.addEventListener('mouseenter', onPointerEnter);
                 videoElement.addEventListener('mouseleave', onPointerLeave);
 
                 return () => {
                     // Cleanup event listeners
                     videoElement.removeEventListener('mousemove', onPointerMove as any);
-                    videoElement.removeEventListener('touchmove', onPointerMove as any);
                     videoElement.removeEventListener('mousedown', onPointerClick as any);
-                    videoElement.removeEventListener('touchstart', onPointerClick as any);
                     videoElement.removeEventListener('mouseenter', onPointerEnter);
                     videoElement.removeEventListener('mouseleave', onPointerLeave);
                 };

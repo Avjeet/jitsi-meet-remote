@@ -150,11 +150,7 @@ export function handlePointerMove(event: React.MouseEvent | React.TouchEvent, vi
         const rect = videoElement.getBoundingClientRect();
         let clientX: number, clientY: number;
 
-        // Handle both mouse and touch events
-        if ('touches' in event && event.touches.length > 0) {
-            clientX = event.touches[0].clientX;
-            clientY = event.touches[0].clientY;
-        } else if ('clientX' in event) {
+       if ('clientX' in event) {
             clientX = event.clientX;
             clientY = event.clientY;
         } else {
@@ -162,8 +158,8 @@ export function handlePointerMove(event: React.MouseEvent | React.TouchEvent, vi
         }
 
         // Calculate normalized coordinates (0-1 range)
-        const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-        const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const x = Math.max(0, Math.min(1, clientX));
+        const y = Math.max(0, Math.min(1, clientY));
 
         console.log('🎯 REMOTE POINTER: Coordinate calculation details:', {
             videoElement: videoElement.tagName + (videoElement.id ? '#' + videoElement.id : ''),
